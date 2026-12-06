@@ -1,16 +1,63 @@
 # Auditive
 
-Patched APK-only build of **Auditive** (`com.auditive.app`), repo name = app name.
+> Patched, APK-only build of **Auditive** (`com.auditive.app`, app name "Auditive", versionName `5.0`, versionCode `27`, minSdk 24, targetSdk 35).
+> Repo name = app name. **Private.**
+
+Auditive is a Jetpack Compose music app. This repo contains a **rebuilt + re-signed** APK, my **smali patches**, **decompiled source**, and the app **package**. Original app APK is not included and was not modified.
+
+---
+
+## Preview
+
+> Screenshots could not be added automatically. **This environment cannot read image input**, and no preview images were found on disk. Add app screenshots manually under `docs/screenshots/` (see note below).
+
+```
+<!-- Add previews after installing package/Auditive.apk, e.g. -->
+![Dynamic Island](docs/screenshots/dynamic-island.png)
+![Lyrics artwork background](docs/screenshots/lyrics-background.png)
+![Custom background](docs/screenshots/custom-background.png)
+![Settings](docs/screenshots/settings.png)
+```
+- `docs/screenshots/dynamic-island.png` — Dynamic Island (compact/expanded, controls, seek, stop, lyrics row)
+- `docs/screenshots/lyrics-background.png` — lyrics view with artwork/logo/thumbnail background
+- `docs/screenshots/custom-background.png` — custom photo app background
+- `docs/screenshots/settings.png` — Lyrics Background Motion / Rotating Background toggles
+
+*(If you send screenshots as files on disk, I can place them; I cannot view images.)*
+
+---
+
+## What this build adds
+
+### Dynamic Island (`com.auditive.app.island.IslandOverlay`, not Android/iOS Dynamic Island)
+- **Works on all supported devices:** removed `hasCutout()` gate; any device with **`SYSTEM_ALERT_WINDOW` (Display over other apps)** can show it; app **not** in foreground; a track loaded; playing/paused. `askPerm` prompts once for overlay permission. Styled dark rounded pill. *(Rendering not verified on device; "Spotify-style" not guaranteed.)*
+- **Controls:** previous, play/pause (`TOGGLE`), next, **STOP** (`com.auditive.app.playback.STOP`), **duration seek** (`SeekBar` → `seekTo`, current/total time), expand/collapse, volume. Routed to `MusicPlaybackService`. *(Could not confirm on a device which buttons, if any, fail.)*
+- **Last-row lyrics scaffold:** `isl_lyrics` single-line row added. **Not wired** to live synced lyrics; last ~5–6 words + animation **not implemented**. (APK-only, obfuscated app; lyrics state not exposed.)
+
+### Lyrics artwork background (already in app, unchanged)
+- **Lyrics Background Motion** (`appearance.lyrics_rotating_background`, `lw_lyrics_rotating_background_enabled`): static blurred cover ↔ animated fluid artwork in lyrics.
+- **Rotating Background** (`appearance.rotating_background`, `lw_rotating_background_enabled`): artwork in player + lyrics; off = static blurred. Uses **kyant backdrop**. Background = track **artwork / logo / thumbnail**. (+ custom playlist covers.)
+
+### Custom photo background (best-effort, APK-only)
+- `CustomBackgroundActivity` one-click picker (`PickVisualMedia`/`OPEN_DOCUMENT`, persistable read), saves URI; `CustomBackground.apply` sets window background; `MainActivity.onResume` re-applies. **Reachable via "Custom Background" launcher — NOT injected into Compose Settings** (no source). **Rendering not guaranteed** (app root may be opaque).
+
+---
 
 ## Contents
-- `Auditive.apk` — rebuilt + re-signed (debug key), `apksigner verify` = VERIFIED. Untested on-device.
-- `patches/` — smali/XML changes applied:
-  - `IslandOverlay.smali`, `island_overlay.xml`, `island_stop.xml` — Dynamic Island on all overlay-capable devices (`hasCutout` gate removed); prev/next, play/pause, **STOP** (`com.auditive.app.playback.STOP`), **duration seek** (`SeekBar`→`seekTo`), expand/collapse, volume.
-  - `CustomBackground.smali`, `CustomBackgroundActivity.smali` — custom photo background apply + one-click picker (`PickVisualMedia`/`OPEN_DOCUMENT`, persistable read). Picker reachable via "Custom Background" launcher; **not injected into Compose Settings** (no app source).
-  - Lyrics artwork/logo/thumbnail background already in app ("Lyrics Background Motion" / "Rotating Background"); unchanged.
+```
+Auditive.apk            patched app (root)
+package/Auditive.apk    app in package/  (patched, verified build+sign)
+source/                 decompiled Java (jadx; obfuscated; not original; likely not rebuildable)
+patches/                smali/XML patches applied:
+  IslandOverlay.smali   island_overlay.xml   island_stop.xml   island_bg.xml
+  CustomBackground.smali   CustomBackgroundActivity.smali
+docs/screenshots/       (add app previews here)
+```
 
-## Notes / honesty
-- Original `Auditive.apk` untouched; past patched builds removed.
-- **No app source provided**, so custom-background can't be placed inside Settings or rendering guaranteed; app root may draw opaque Compose over it.
-- **Debug-signed**: uninstall original first (signature conflict); re-sign with your keystore for release.
-- Requires `SYSTEM_ALERT_WINDOW` for Dynamic Island; app must be backgrounded; not tested on device; no image input.
+## Build / signing
+- Rebuilt with **apktool**; re-signed with **apksigner**; **`apksigner verify` = VERIFIED** (build + signature only).
+- **Debug-signed** keystore. **Uninstall existing Auditive first** (different signature → `package conflicts with an existing package`). **Re-sign with your own release keystore for release.** Original release key not available.
+- **Not tested on-device.** No image input. No app source provided.
+
+## Honest scope / not guaranteed
+- Lyrics row not wired; buttons not confirmed; styling not verified; custom background rendering not guaranteed; decompiled source not rebuildable; **no `ptv` repo** used.
