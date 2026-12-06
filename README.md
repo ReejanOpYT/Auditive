@@ -1,4 +1,7 @@
-# Auditive
+# Auditive — Android Music Streaming App (Patched APK)
+
+**Keywords:** Auditive, Android music player, music streaming, Jetpack Compose, Kotlin, Dynamic Island, lyrics background, artwork background, custom photo background, APK patching, apktool, jadx, MusicPlaybackService, lyrics artwork, rotating background.
+
 
 > Patched, APK-only build of **Auditive** (`com.auditive.app`, app name "Auditive", versionName `5.0`, versionCode `27`, minSdk 24, targetSdk 35).
 > Repo name = app name. **Public.** Credit: **Reejan**. License: **MIT** (see `LICENSE`; original app keeps its own terms).
@@ -75,3 +78,7 @@ docs/screenshots/       (add app previews here)
 
 ## Honest scope / not guaranteed
 - Lyrics row not wired; buttons not confirmed; styling not verified; custom background rendering not guaranteed; decompiled source not rebuildable; **no `ptv` repo** used.
+
+---
+<!-- SEO -->
+**Topics/tags:** android, android-app, music, music-player, music-streaming, kotlin, jetpack-compose, dynamic-island, lyrics, auditive, apk, apk-patching.
