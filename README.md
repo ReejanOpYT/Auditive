@@ -1,7 +1,7 @@
 # Auditive
 
 > Patched, APK-only build of **Auditive** (`com.auditive.app`, app name "Auditive", versionName `5.0`, versionCode `27`, minSdk 24, targetSdk 35).
-> Repo name = app name. **Private.** Credit: **Reejan**. License: **MIT** (see `LICENSE`; original app keeps its own terms).
+> Repo name = app name. **Public.** Credit: **Reejan**. License: **MIT** (see `LICENSE`; original app keeps its own terms).
 
 Auditive is a Jetpack Compose music app. This repo contains a **rebuilt + re-signed** APK, my **smali patches**, **decompiled source**, and the app **package**. Original app APK is not included and was not modified.
 
@@ -47,6 +47,11 @@ Auditive is a Jetpack Compose music app. This repo contains a **rebuilt + re-sig
 - `CustomBackgroundActivity` one-click picker (`PickVisualMedia`/`OPEN_DOCUMENT`, persistable read), saves URI; `CustomBackground.apply` sets window background; `MainActivity.onResume` re-applies. **Reachable via "Custom Background" launcher — NOT injected into Compose Settings** (no source). **Rendering not guaranteed** (app root may be opaque).
 
 ---
+
+## Repo visibility, login, and user-data privacy (requested)
+- **Repo is public.** ⚠️ This exposes this README, `LICENSE`, `CREDITS.md`, `docs/`, `patches/`, **`package/Auditive.apk`**, and **`source/`** (jadx-decompiled, obfuscated). Making it public does **not** make the original app source available; original app keeps its own terms. Consider `gh repo edit --visibility private` if that's not intended.
+- **"Works without login": NOT verified / not patched.** No app source; original app may or may not require login for some features. This patch does **not** remove any login; can't confirm offline.
+- **"User data fully encrypted": NOT implemented / not verified.** APK-only can't add real at-rest encryption (keys, DB, backups) safely. This build does **not** encrypt user data; original `android:allowBackup="true"`. **Not** a security guarantee. Needs app source + key management + on-device testing.
 
 ## Credits
 - **Reejan** — app + this patched build. See `CREDITS.md`.
