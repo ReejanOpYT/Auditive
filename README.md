@@ -7,23 +7,28 @@ Auditive is a Jetpack Compose music app. This repo contains a **rebuilt + re-sig
 
 ---
 
+## Banner
+
+![Auditive banner](docs/banner.svg)
+
 ## Preview
 
-> Screenshots could not be added automatically. **This environment cannot read image input**, and no preview images were found on disk. Add app screenshots manually under `docs/screenshots/` (see note below).
+> **Preview not auto-generated.** This environment can't read image input, image generation is unavailable here, and no preview images were found on disk. Add real app screenshots manually under `docs/screenshots/` after installing `package/Auditive.apk`. **These are placeholders, not verified screenshots.**
 
-```
-<!-- Add previews after installing package/Auditive.apk, e.g. -->
+<!-- Preview screenshots -->
+![App preview](docs/screenshots/preview.svg)
 ![Dynamic Island](docs/screenshots/dynamic-island.png)
 ![Lyrics artwork background](docs/screenshots/lyrics-background.png)
 ![Custom background](docs/screenshots/custom-background.png)
 ![Settings](docs/screenshots/settings.png)
-```
+
+- `docs/screenshots/preview.svg` — app preview placeholder (add real screenshot)
 - `docs/screenshots/dynamic-island.png` — Dynamic Island (compact/expanded, controls, seek, stop, lyrics row)
 - `docs/screenshots/lyrics-background.png` — lyrics view with artwork/logo/thumbnail background
 - `docs/screenshots/custom-background.png` — custom photo app background
 - `docs/screenshots/settings.png` — Lyrics Background Motion / Rotating Background toggles
 
-*(If you send screenshots as files on disk, I can place them; I cannot view images.)*
+*(Send screenshots as files on disk; I can place them, though I can't view images.)*
 
 ---
 
@@ -46,7 +51,8 @@ Auditive is a Jetpack Compose music app. This repo contains a **rebuilt + re-sig
 ## Contents
 ```
 Auditive.apk            patched app (root)
-package/Auditive.apk    app in package/  (patched, verified build+sign)
+package/                app package folder
+package/Auditive.apk    app in package/  (patched, verified build+sign, debug-signed, untested on-device)
 source/                 decompiled Java (jadx; obfuscated; not original; likely not rebuildable)
 patches/                smali/XML patches applied:
   IslandOverlay.smali   island_overlay.xml   island_stop.xml   island_bg.xml

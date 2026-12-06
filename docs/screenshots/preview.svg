@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920" role="img" aria-label="Auditive preview placeholder">
+  <rect width="1080" height="1920" fill="#000"/>
+  <rect x="60" y="120" width="960" height="220" rx="44" fill="#121212" stroke="#333"/>
+  <rect x="84" y="150" width="160" height="160" rx="20" fill="#1DB954"/>
+  <text x="280" y="230" font-family="system-ui,sans-serif" font-size="52" fill="#fff">Dynamic Island</text>
+  <rect x="120" y="520" width="840" height="840" rx="28" fill="#1a1a1a"/>
+  <text x="140" y="1500" font-family="system-ui,sans-serif" font-size="64" font-weight="800" fill="#fff">Song title</text>
+  <text x="140" y="1580" font-family="system-ui,sans-serif" font-size="44" fill="#b3b3b3">Artist</text>
+  <rect x="140" y="1660" width="800" height="10" rx="5" fill="#333"/><rect x="140" y="1660" width="320" height="10" rx="5" fill="#1DB954"/>
+  <text x="540" y="1800" text-anchor="middle" font-family="system-ui,sans-serif" font-size="44" fill="#fff">&#9198;   &#9208;   &#9197;   &#9209;</text>
+  <text x="540" y="1880" text-anchor="middle" font-family="system-ui,sans-serif" font-size="30" fill="#99ffffff">preview placeholder — not a real screenshot</text>
+</svg>
