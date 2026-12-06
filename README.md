@@ -1,7 +1,7 @@
 # Auditive
 
 > Patched, APK-only build of **Auditive** (`com.auditive.app`, app name "Auditive", versionName `5.0`, versionCode `27`, minSdk 24, targetSdk 35).
-> Repo name = app name. **Private.**
+> Repo name = app name. **Private.** Credit: **Reejan**. License: **MIT** (see `LICENSE`; original app keeps its own terms).
 
 Auditive is a Jetpack Compose music app. This repo contains a **rebuilt + re-signed** APK, my **smali patches**, **decompiled source**, and the app **package**. Original app APK is not included and was not modified.
 
@@ -47,6 +47,9 @@ Auditive is a Jetpack Compose music app. This repo contains a **rebuilt + re-sig
 - `CustomBackgroundActivity` one-click picker (`PickVisualMedia`/`OPEN_DOCUMENT`, persistable read), saves URI; `CustomBackground.apply` sets window background; `MainActivity.onResume` re-applies. **Reachable via "Custom Background" launcher — NOT injected into Compose Settings** (no source). **Rendering not guaranteed** (app root may be opaque).
 
 ---
+
+## Credits
+- **Reejan** — app + this patched build. See `CREDITS.md`.
 
 ## Contents
 ```
