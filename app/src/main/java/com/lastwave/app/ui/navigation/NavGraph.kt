@@ -89,10 +89,11 @@ class LaunchGateViewModel @Inject constructor(
             sessionPreferences.guestMode,
             ytAuthManager.connection,
             settingsPreferences.settings.map { it.enabledHttpAddons.isNotEmpty() }.distinctUntilChanged(),
-        ) { authState, session, guestMode, ytConnection, hasAddon ->
+            sessionPreferences.localAccountSignedIn,
+        ) { authState, session, guestMode, ytConnection, hasAddon, localSignedIn ->
             when {
                 !session.isLoaded || authState is AuthState.Unknown -> GateTarget.Loading
-                authState is AuthState.SignedIn || guestMode || ytConnection.isConnected || hasAddon -> GateTarget.MainShell
+                authState is AuthState.SignedIn || guestMode || ytConnection.isConnected || hasAddon || localSignedIn -> GateTarget.MainShell
                 else -> GateTarget.Login
             }
         }.stateIn(
@@ -359,6 +360,9 @@ private fun RootNavHost(navController: NavHostController) {
 
             val restoreError = (webAuthState as? com.lastwave.app.ui.auth.WebAuthState.Error)?.message
             val restoring = webAuthState == com.lastwave.app.ui.auth.WebAuthState.RestoringBackup
+            val localEmail by authViewModel.localAccountEmail.collectAsStateWithLifecycle()
+            val localSignedIn by authViewModel.localAccountSignedIn.collectAsStateWithLifecycle()
+            val localAuthError by authViewModel.localAuthError.collectAsStateWithLifecycle()
             LoginScreen(
                 onLoginWithYouTube = {
                     navController.navigate(Screen.YouTubeLogin.route)
@@ -373,6 +377,13 @@ private fun RootNavHost(navController: NavHostController) {
                 onOpenDownloads = {
                     navController.navigate(Screen.Downloads.route)
                 },
+                onLocalSignIn = authViewModel::signInLocal,
+                onLocalCreateAccount = authViewModel::createLocalAccount,
+                onLocalSignOut = authViewModel::signOutLocal,
+                localAccountEmail = localEmail,
+                localAccountSignedIn = localSignedIn,
+                localAuthError = localAuthError,
+                onDismissLocalAuthError = authViewModel::dismissLocalAuthError,
             )
         }
 

@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -42,6 +44,15 @@ class SessionPreferences @Inject constructor(
         val SESSION_KEY = stringPreferencesKey("lw_sessionkey")
         val USERNAME = stringPreferencesKey("lw_username")
         val GUEST_MODE = booleanPreferencesKey("lw_guest_mode")
+
+        // Local email/password account. Only a PBKDF2 hash + per-account salt
+        // are stored, never the password itself.
+        val LOCAL_EMAIL = stringPreferencesKey("lw_local_email")
+        val LOCAL_HASH = stringPreferencesKey("lw_local_hash")
+        val LOCAL_SALT = stringPreferencesKey("lw_local_salt")
+        val LOCAL_SIGNED_IN = booleanPreferencesKey("lw_local_signed_in")
+        val LOCAL_ATTEMPTS = intPreferencesKey("lw_local_attempts")
+        val LOCAL_LOCK_UNTIL = longPreferencesKey("lw_local_lock_until")
     }
 
     val session: StateFlow<SessionData> = dataStore.data
@@ -87,6 +98,111 @@ class SessionPreferences @Inject constructor(
         )
 
     val isGuestMode: Boolean get() = guestMode.value
+
+    /** Email of the local account, or "" when none was created yet. */
+    val localAccountEmail: StateFlow<String> = dataStore.data
+        .recoverPreferences("SessionPreferences.localEmail")
+        .map { p -> p.readSafely(Keys.LOCAL_EMAIL) ?: "" }
+        .stateIn(
+            scope = externalScope,
+            started = SharingStarted.Eagerly,
+            initialValue = "",
+        )
+
+    /** True while the local email/password account is signed in. */
+    val localAccountSignedIn: StateFlow<Boolean> = dataStore.data
+        .recoverPreferences("SessionPreferences.localSignedIn")
+        .map { p -> p.readSafely(Keys.LOCAL_SIGNED_IN) ?: false }
+        .stateIn(
+            scope = externalScope,
+            started = SharingStarted.Eagerly,
+            initialValue = false,
+        )
+
+    /** Creates the local account and signs it in. Returns a user-facing error on failure. */
+    suspend fun createLocalAccount(email: String, password: String): Result<Unit> {
+        val normalized = email.trim().lowercase()
+        validateCredentials(normalized, password)?.let { return Result.failure(IllegalArgumentException(it)) }
+        val existing = dataStore.data.first()[Keys.LOCAL_EMAIL]
+        if (!existing.isNullOrBlank()) return Result.failure(IllegalStateException("An account already exists on this device"))
+
+        val salt = randomSaltHex()
+        val hash = hashPassword(password, salt)
+        dataStore.edit {
+            it[Keys.LOCAL_EMAIL] = normalized
+            it[Keys.LOCAL_SALT] = salt
+            it[Keys.LOCAL_HASH] = hash
+            it[Keys.LOCAL_SIGNED_IN] = true
+            it[Keys.LOCAL_ATTEMPTS] = 0
+            it.remove(Keys.LOCAL_LOCK_UNTIL)
+            it[Keys.GUEST_MODE] = false
+        }
+        return Result.success(Unit)
+    }
+
+    /** Signs in to the local account. Locks for 30s after five wrong attempts. */
+    suspend fun signInLocal(email: String, password: String): Result<Unit> {
+        val normalized = email.trim().lowercase()
+        val prefs = dataStore.data.first()
+        val lockUntil = prefs[Keys.LOCAL_LOCK_UNTIL] ?: 0L
+        val now = System.currentTimeMillis()
+        if (now < lockUntil) {
+            val seconds = ((lockUntil - now) / 1000).coerceAtLeast(1)
+            return Result.failure(IllegalStateException("Too many attempts. Try again in ${seconds}s"))
+        }
+        val storedEmail = prefs[Keys.LOCAL_EMAIL]
+        val salt = prefs[Keys.LOCAL_SALT]
+        val hash = prefs[Keys.LOCAL_HASH]
+        if (storedEmail.isNullOrBlank() || salt == null || hash == null) {
+            return Result.failure(IllegalStateException("No account yet. Create one first"))
+        }
+        val valid = normalized == storedEmail && constantTimeEquals(hashPassword(password, salt), hash)
+        if (valid) {
+            dataStore.edit {
+                it[Keys.LOCAL_SIGNED_IN] = true
+                it[Keys.LOCAL_ATTEMPTS] = 0
+                it.remove(Keys.LOCAL_LOCK_UNTIL)
+                it[Keys.GUEST_MODE] = false
+            }
+            return Result.success(Unit)
+        }
+        val attempts = (prefs[Keys.LOCAL_ATTEMPTS] ?: 0) + 1
+        dataStore.edit {
+            it[Keys.LOCAL_ATTEMPTS] = attempts
+            if (attempts >= 5) {
+                it[Keys.LOCAL_LOCK_UNTIL] = now + 30_000L
+                it[Keys.LOCAL_ATTEMPTS] = 0
+            }
+        }
+        return Result.failure(IllegalArgumentException("Wrong email or password"))
+    }
+
+    suspend fun signOutLocal() {
+        dataStore.edit { it[Keys.LOCAL_SIGNED_IN] = false }
+    }
+
+    private fun validateCredentials(email: String, password: String): String? = when {
+        !email.contains('@') || email.length < 5 -> "Enter a valid email"
+        password.length < 8 -> "Password must be at least 8 characters"
+        else -> null
+    }
+
+    private fun randomSaltHex(): String {
+        val bytes = ByteArray(16)
+        java.security.SecureRandom().nextBytes(bytes)
+        return bytes.joinToString("") { "%02x".format(it) }
+    }
+
+    private fun hashPassword(password: String, saltHex: String): String {
+        val salt = saltHex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        val spec = javax.crypto.spec.PBEKeySpec(password.toCharArray(), salt, 120_000, 256)
+        val secret = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1").generateSecret(spec).encoded
+        spec.clearPassword()
+        return secret.joinToString("") { "%02x".format(it) }
+    }
+
+    private fun constantTimeEquals(a: String, b: String): Boolean =
+        java.security.MessageDigest.isEqual(a.toByteArray(), b.toByteArray())
 
     /** Enter account-free guest mode, clearing any stale Last.fm identity. */
     suspend fun enterGuestMode() {

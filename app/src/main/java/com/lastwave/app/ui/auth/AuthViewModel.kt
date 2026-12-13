@@ -41,6 +41,37 @@ class AuthViewModel @Inject constructor(
      */
     val isGuestMode: StateFlow<Boolean> = sessionPreferences.guestMode
 
+    /** Email of the on-device account, shown on the login screen. */
+    val localAccountEmail: StateFlow<String> = sessionPreferences.localAccountEmail
+    val localAccountSignedIn: StateFlow<Boolean> = sessionPreferences.localAccountSignedIn
+
+    private val _localAuthError = MutableStateFlow<String?>(null)
+    val localAuthError: StateFlow<String?> = _localAuthError.asStateFlow()
+
+    fun signInLocal(email: String, password: String) {
+        viewModelScope.launch {
+            sessionPreferences.signInLocal(email, password)
+                .onSuccess { _localAuthError.value = null }
+                .onFailure { _localAuthError.value = it.message ?: "Sign in failed" }
+        }
+    }
+
+    fun createLocalAccount(email: String, password: String) {
+        viewModelScope.launch {
+            sessionPreferences.createLocalAccount(email, password)
+                .onSuccess { _localAuthError.value = null }
+                .onFailure { _localAuthError.value = it.message ?: "Could not create account" }
+        }
+    }
+
+    fun signOutLocal() {
+        viewModelScope.launch { sessionPreferences.signOutLocal() }
+    }
+
+    fun dismissLocalAuthError() {
+        _localAuthError.value = null
+    }
+
     private val _webAuthState = MutableStateFlow<WebAuthState>(WebAuthState.Idle)
     val webAuthState: StateFlow<WebAuthState> = _webAuthState.asStateFlow()
 

@@ -5,6 +5,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,8 +22,12 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PersonOutline
 import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -71,9 +76,19 @@ fun LoginScreen(
     errorMessage: String? = null,
     isBusy: Boolean = false,
     onOpenDownloads: (() -> Unit)? = null,
+    onLocalSignIn: ((String, String) -> Unit)? = null,
+    onLocalCreateAccount: ((String, String) -> Unit)? = null,
+    onLocalSignOut: (() -> Unit)? = null,
+    localAccountEmail: String = "",
+    localAccountSignedIn: Boolean = false,
+    localAuthError: String? = null,
+    onDismissLocalAuthError: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+    var localEmail by remember { mutableStateOf("") }
+    var localPassword by remember { mutableStateOf("") }
+    var localFormError by remember { mutableStateOf<String?>(null) }
     var restoreReadError by remember {
         mutableStateOf(
             if (com.lastwave.app.di.DataStoreModule.consumePrefsReset()) context.getString(R.string.login_prefs_reset) else null,
@@ -171,6 +186,101 @@ fun LoginScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
+
+                if (onLocalSignIn != null) {
+                    Spacer(Modifier.height(24.dp))
+                    Text(
+                        "Email account",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = localEmail,
+                        onValueChange = {
+                            localEmail = it
+                            localFormError = null
+                        },
+                        label = { Text("Email") },
+                        singleLine = true,
+                        enabled = !isBusy,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = localPassword,
+                        onValueChange = {
+                            localPassword = it
+                            localFormError = null
+                        },
+                        label = { Text("Password") },
+                        singleLine = true,
+                        enabled = !isBusy,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Button(
+                            onClick = {
+                                if (localEmail.isBlank() || localPassword.isBlank()) {
+                                    localFormError = "Enter your email and password"
+                                } else {
+                                    onLocalSignIn(localEmail, localPassword)
+                                }
+                            },
+                            enabled = !isBusy,
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.weight(1f),
+                        ) { Text("Sign in") }
+                        OutlinedButton(
+                            onClick = {
+                                if (localEmail.isBlank() || localPassword.isBlank()) {
+                                    localFormError = "Enter your email and password"
+                                } else {
+                                    onLocalCreateAccount?.invoke(localEmail, localPassword)
+                                }
+                            },
+                            enabled = !isBusy,
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.weight(1f),
+                        ) { Text("Create") }
+                    }
+                    if (localAccountSignedIn && localAccountEmail.isNotBlank()) {
+                        Spacer(Modifier.height(4.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "Signed in as $localAccountEmail",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (onLocalSignOut != null) {
+                                TextButton(onClick = onLocalSignOut) { Text("Sign out") }
+                            }
+                        }
+                    }
+                    val localVisibleError = localAuthError ?: localFormError
+                    if (localVisibleError != null) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            localVisibleError,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                        if (onDismissLocalAuthError != null) {
+                            TextButton(onClick = {
+                                localFormError = null
+                                onDismissLocalAuthError()
+                            }) { Text(stringResource(R.string.gen_dismiss)) }
+                        }
+                    }
+                }
 
                 if (onRestoreBackupAndSignIn != null) {
                     Spacer(Modifier.height(16.dp))
