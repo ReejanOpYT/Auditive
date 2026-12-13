@@ -212,6 +212,8 @@ class MusicPlaybackService : MediaLibraryService() {
     internal var originLyricsMediaId: String? = null
     internal var artworkUrl: String? = null
     internal var artworkBitmap: Bitmap? = null
+    /** Floating now-playing pill shown over other apps; created in [onCreate]. */
+    internal var nowPlayingOverlay: NowPlayingOverlay? = null
     internal var sessionArtSource: Bitmap? = null
     internal var sessionArtScaled: Bitmap? = null
     /**
@@ -279,6 +281,7 @@ class MusicPlaybackService : MediaLibraryService() {
         )?.apply { setReferenceCounted(false) }
 
         createNotificationChannel()
+        nowPlayingOverlay = NowPlayingOverlay(this)
         setMediaNotificationProvider(object : MediaNotification.Provider {
             override fun createNotification(
                 mediaSession: Media3Session,
@@ -366,6 +369,19 @@ class MusicPlaybackService : MediaLibraryService() {
                     detectTransition(state)
                     themeRepository.updateNowPlayingArtwork(state.current?.title, state.current?.artist, state.current?.artworkUrl)
                 }
+        }
+        scope.launch {
+            // The block above drops position ticks while playing; the floating
+            // pill's seek bar and lyric line need every tick, and it throttles
+            // its own view updates. A failure in the optional overlay must not
+            // kill this collector.
+            musicPlayer.state.collect { state ->
+                try {
+                    nowPlayingOverlay?.onState(state)
+                } catch (error: Exception) {
+                    android.util.Log.w("MusicPlaybackService", "Now playing overlay update failed", error)
+                }
+            }
         }
         scope.launch {
             artworkRepository.resolved.collect { map ->
@@ -713,6 +729,8 @@ class MusicPlaybackService : MediaLibraryService() {
         platformSessionToken = null
         ownController?.let { controller -> ActiveMediaSessionHolder.clear(controller) }
         ActiveMediaSessionHolder.clearToken(releasedToken)
+        nowPlayingOverlay?.destroy()
+        nowPlayingOverlay = null
         scope.cancel()
         super.onDestroy()
     }

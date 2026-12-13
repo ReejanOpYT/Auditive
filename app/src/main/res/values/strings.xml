@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">LastWave</string>
+    <string name="app_name" translatable="false">Auditive</string>
     <string name="widget_name">LastWave Player</string>
     <string name="widget_description">Artwork, track details and playback controls for every media app</string>
     <string name="widget_obsidian_name">LastWave Obsidian Glass</string>
@@ -503,6 +503,8 @@
     <string name="desc_play_pause">Play or pause</string>
     <string name="desc_previous">Previous</string>
     <string name="desc_next">Next</string>
+    <string name="desc_stop">Stop</string>
+    <string name="overlay_permission_hint">Allow display over other apps to show the floating player</string>
 
     <string name="dialog_clear_all_title">Clear all data?</string>
     <string name="dialog_clear_all_text">This removes your credentials, playlists, downloaded songs, and cached data. This can\'t be undone.</string>
