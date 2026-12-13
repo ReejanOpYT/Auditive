@@ -9,7 +9,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import coil.compose.AsyncImage
+import com.lastwave.app.data.local.CustomBackgroundPrefs
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.ColorScheme
@@ -20,6 +23,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -103,8 +108,14 @@ fun LastWaveTheme(
     // ThemeRepository resolves the scheme (now-playing artwork, else wallpaper
     // Monet on S+), so the UI, widgets and notification agree. Animated so
     // the theme glides between songs instead of jumping.
+    val themeContext = LocalContext.current
+    CustomBackgroundPrefs.ensureLoaded(themeContext)
+    val customBackground by CustomBackgroundPrefs.uri.collectAsState()
+    val baseColorScheme = if (isDark) themeState.darkColorScheme else themeState.lightColorScheme
     val activeColorScheme = animateColorScheme(
-        if (isDark) themeState.darkColorScheme else themeState.lightColorScheme,
+        // A user photo replaces the flat app background; surfaces above it
+        // stay opaque, so only the root needs to become transparent.
+        if (customBackground != null) baseColorScheme.copy(background = Color.Transparent) else baseColorScheme,
     )
 
     val view = LocalView.current
@@ -134,6 +145,15 @@ fun LastWaveTheme(
         },
         shapes = LastWaveShapes,
     ) {
+        Box(Modifier.fillMaxSize()) {
+        if (customBackground != null) {
+            AsyncImage(
+                model = customBackground,
+                contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
@@ -176,6 +196,7 @@ fun LastWaveTheme(
             ) {
                 content()
             }
+        }
         }
     }
 }

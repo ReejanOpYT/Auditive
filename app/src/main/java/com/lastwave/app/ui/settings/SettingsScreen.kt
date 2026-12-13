@@ -2,6 +2,7 @@ package com.lastwave.app.ui.settings
 
 import androidx.compose.material3.HorizontalDivider
 import com.lastwave.app.data.scrobbler.ExtraService
+import com.lastwave.app.data.local.CustomBackgroundPrefs
 import com.lastwave.app.data.local.SeekbarStyle
 
 import androidx.activity.compose.BackHandler
@@ -17,6 +18,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Vibration
 import com.lastwave.app.data.local.CELLULAR_QUALITY_AUTO
@@ -1488,7 +1490,7 @@ fun SettingsScreen(
                         item {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SectionLabel(stringResource(R.string.settings_section_appearance))
-                    SettingsGroup(rowCount = 10) { index, position ->
+                    SettingsGroup(rowCount = 11) { index, position ->
                         when (index) {
                             0 -> ThemeModeSelectorCard(
                                 currentThemeMode = theme?.themeMode ?: ThemeMode.SYSTEM,
@@ -1596,6 +1598,35 @@ fun SettingsScreen(
                                 position = position,
                                 isHighlighted = (highlightedSettingId == "appearance.ui_haptics"),
                             )
+                            10 -> {
+                                val customBg by CustomBackgroundPrefs.uri.collectAsStateWithLifecycle()
+                                val pickCustomBg = rememberLauncherForActivityResult(
+                                    ActivityResultContracts.OpenDocument(),
+                                ) { uri ->
+                                    if (uri != null) {
+                                        runCatching {
+                                            textContext.contentResolver.takePersistableUriPermission(
+                                                uri,
+                                                Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                                            )
+                                        }
+                                        CustomBackgroundPrefs.set(textContext, uri.toString())
+                                    }
+                                }
+                                SettingsActionCard(
+                                    icon = Icons.Rounded.Image,
+                                    iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
+                                    iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    title = "Custom Background",
+                                    subtitle = if (customBg == null) {
+                                        "Choose a photo from your gallery"
+                                    } else {
+                                        "Photo set · tap to change"
+                                    },
+                                    onClick = { pickCustomBg.launch(arrayOf("image/*")) },
+                                    position = position,
+                                )
+                            }
                         }
                     }
                 }
