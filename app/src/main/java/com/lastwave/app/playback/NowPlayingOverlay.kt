@@ -223,6 +223,14 @@ internal class NowPlayingOverlay(private val service: MusicPlaybackService) {
         overlayViews.previous.setOnClickListener { service.musicPlayer.previous() }
         overlayViews.playPause.setOnClickListener { service.musicPlayer.togglePlayPause() }
         overlayViews.next.setOnClickListener { service.musicPlayer.next() }
+        overlayViews.repeat.setOnClickListener { service.musicPlayer.cycleRepeatMode() }
+        overlayViews.like.setOnClickListener {
+            val track = lastState?.current ?: return@setOnClickListener
+            service.scope.launch {
+                runCatching { service.trackLikeController.toggle(track) }
+                lastState?.let(::updateViews)
+            }
+        }
         overlayViews.stop.setOnClickListener { service.musicPlayer.stopAndClear() }
         overlayViews.header.setOnClickListener { toggleExpanded() }
         val tint = android.content.res.ColorStateList.valueOf(Color.WHITE)
@@ -268,6 +276,22 @@ internal class NowPlayingOverlay(private val service: MusicPlaybackService) {
             overlayViews.playPause.tag = playIcon
             overlayViews.playPause.setImageResource(playIcon)
         }
+        overlayViews.wave.setPlaying(state.isPlaying)
+        val liked = service.trackLikeController.isLiked(track)
+        val likeIcon = if (liked) R.drawable.ic_wave_widget_favorite_filled else R.drawable.ic_wave_widget_favorite
+        if (overlayViews.like.tag != likeIcon) {
+            overlayViews.like.tag = likeIcon
+            overlayViews.like.setImageResource(likeIcon)
+        }
+        val repeatIcon = when (state.repeatMode) {
+            androidx.media3.common.Player.REPEAT_MODE_ONE -> R.drawable.ic_repeat_one_on
+            androidx.media3.common.Player.REPEAT_MODE_ALL -> R.drawable.ic_repeat_on
+            else -> R.drawable.ic_repeat
+        }
+        if (overlayViews.repeat.tag != repeatIcon) {
+            overlayViews.repeat.tag = repeatIcon
+            overlayViews.repeat.setImageResource(repeatIcon)
+        }
         val artwork = service.artworkBitmap
         if (artwork !== shownArtwork) {
             shownArtwork = artwork
@@ -283,8 +307,10 @@ internal class NowPlayingOverlay(private val service: MusicPlaybackService) {
     private fun updateProgress(overlayViews: OverlayViews, state: MusicPlayerState) {
         val duration = (state.durationMs.takeIf { it > 0 } ?: state.current?.durationMs ?: 0L)
             .coerceAtLeast(0L)
-        setTextIfChanged(overlayViews.duration, formatTime(duration))
-        if (userSeeking) return
+        if (userSeeking) {
+            setTextIfChanged(overlayViews.remaining, "-" + formatTime((duration - overlayViews.seek.progress).coerceAtLeast(0L)))
+            return
+        }
         val max = duration.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         if (overlayViews.seek.max != max) overlayViews.seek.max = max
         // While the app is in the background the player ticker only emits once
@@ -299,6 +325,7 @@ internal class NowPlayingOverlay(private val service: MusicPlaybackService) {
             lastSeekPosition = position
             overlayViews.seek.progress = position.coerceAtMost(max.toLong()).toInt()
             setTextIfChanged(overlayViews.position, formatTime(position))
+            setTextIfChanged(overlayViews.remaining, "-" + formatTime((duration - position).coerceAtLeast(0L)))
         }
         updateLyric(overlayViews, position)
     }
@@ -471,7 +498,10 @@ internal class NowPlayingOverlay(private val service: MusicPlaybackService) {
         val expanded: ViewGroup = root.findViewById(R.id.overlay_expanded)
         val position: TextView = root.findViewById(R.id.overlay_position)
         val seek: SeekBar = root.findViewById(R.id.overlay_seek)
-        val duration: TextView = root.findViewById(R.id.overlay_duration)
+        val remaining: TextView = root.findViewById(R.id.overlay_remaining)
+        val like: ImageButton = root.findViewById(R.id.overlay_like)
+        val repeat: ImageButton = root.findViewById(R.id.overlay_repeat)
+        val wave: WaveformView = root.findViewById(R.id.overlay_wave)
         val stop: ImageButton = root.findViewById(R.id.overlay_stop)
         val lyrics: TextView = root.findViewById(R.id.overlay_lyrics)
     }

@@ -500,6 +500,7 @@
     <string name="queue_clear_message">Remove all songs except the one currently playing?</string>
     <string name="desc_shuffle">Shuffle</string>
     <string name="desc_repeat">Repeat</string>
+    <string name="like_song">Like song</string>
     <string name="desc_play_pause">Play or pause</string>
     <string name="desc_previous">Previous</string>
     <string name="desc_next">Next</string>
