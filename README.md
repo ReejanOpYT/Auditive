@@ -1,3 +1,14 @@
+# Auditive
+
+Auditive is a music app built by **Reejan**, based on the open-source **LastWave Native** project (GPL-3.0). Credit for the original project goes to the LastWave authors; all Auditive branding and changes are by Reejan.
+
+- **Discord:** reejan.exe (`1293127492982407195`) — https://discord.com/users/1293127492982407195
+- **Instagram:** ik.reejan.exe — https://instagram.com/ik.reejan.exe
+- **GitHub:** ReejanOpYT — https://github.com/ReejanOpYT
+- **Repo:** https://github.com/ReejanOpYT/Auditive
+
+---
+
 <div align="center">
 
 <img src="assets/LastWave_banner_v2_1440p.png" alt="LastWave Banner" width="100%" style="border-radius: 16px;" />
