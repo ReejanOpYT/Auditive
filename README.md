@@ -1,3 +1,6 @@
+> **Latest: Auditive 6.1** — full source on branch [`auditive-source`](https://github.com/ReejanOpYT/Auditive/tree/auditive-source), APK in the [v6.1 release](https://github.com/ReejanOpYT/Auditive/releases/tag/v6.1).
+> This branch keeps the earlier patched-APK notes.
+
 # Auditive — Android Music Streaming App (Patched APK)
 
 **Keywords:** Auditive, Android music player, music streaming, Jetpack Compose, Kotlin, Dynamic Island, lyrics background, artwork background, custom photo background, APK patching, apktool, jadx, MusicPlaybackService, lyrics artwork, rotating background.
