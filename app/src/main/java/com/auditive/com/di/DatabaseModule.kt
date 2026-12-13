@@ -3,6 +3,8 @@ package com.auditive.com.di
 import android.content.Context
 import androidx.room.Room
 import androidx.room.migration.Migration
+import com.auditive.com.data.local.db.AccountDao
+import com.auditive.com.data.local.db.AccountDatabase
 import com.auditive.com.data.local.db.AppDatabase
 import com.auditive.com.data.local.db.COMPANION_PLAYLIST_MIGRATION
 import com.auditive.com.data.local.db.ArtworkCacheDao
@@ -314,6 +316,15 @@ object DatabaseModule {
             )
         }
     }
+
+    @Provides
+    @Singleton
+    fun provideAccountDatabase(@ApplicationContext context: Context): AccountDatabase =
+        Room.databaseBuilder(context, AccountDatabase::class.java, "auditive_accounts.db")
+            .build()
+
+    @Provides
+    fun provideAccountDao(database: AccountDatabase): AccountDao = database.accountDao()
 
     @Provides
     @Singleton

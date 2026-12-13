@@ -299,19 +299,30 @@ class BackupRepository @Inject constructor(
     }
 
     private fun MutablePreferences.applySnapshot(snapshot: BackupPrefsSnapshot) {
-        snapshot.strings.forEach { (k, v) -> this[stringPreferencesKey(k)] = v }
-        snapshot.booleans.forEach { (k, v) -> this[booleanPreferencesKey(k)] = v }
+        fun name(key: String): String = LEGACY_PREFERENCE_NAMES[key] ?: key
+        snapshot.strings.forEach { (k, v) -> this[stringPreferencesKey(name(k))] = v }
+        snapshot.booleans.forEach { (k, v) -> this[booleanPreferencesKey(name(k))] = v }
         // Repair v7-and-older backups that wrote Long preferences into the integer bucket.
         snapshot.integers.forEach { (k, v) ->
-            if (k in LONG_PREFERENCE_NAMES) this[longPreferencesKey(k)] = 0L else this[intPreferencesKey(k)] = v
+            val key = name(k)
+            if (key in LONG_PREFERENCE_NAMES) this[longPreferencesKey(key)] = 0L else this[intPreferencesKey(key)] = v
         }
-        snapshot.longs.forEach { (k, v) -> this[longPreferencesKey(k)] = v }
-        snapshot.floats.forEach { (k, v) -> this[floatPreferencesKey(k)] = v }
-        snapshot.stringSets.forEach { (k, v) -> this[stringSetPreferencesKey(k)] = v }
+        snapshot.longs.forEach { (k, v) -> this[longPreferencesKey(name(k))] = v }
+        snapshot.floats.forEach { (k, v) -> this[floatPreferencesKey(name(k))] = v }
+        snapshot.stringSets.forEach { (k, v) -> this[stringSetPreferencesKey(name(k))] = v }
     }
 
     private companion object {
         const val GUEST_MODE_PREFERENCE = "lw_guest_mode"
+
+        /**
+         * DataStore keys that changed name when the app was rebranded. Old
+         * Auditive/LastWave backup files are restored under the new names so
+         * a user's theme and lyrics source survive the move.
+         */
+        val LEGACY_PREFERENCE_NAMES = mapOf(
+            "lw_lastwave_theme" to "lw_auditive_theme",
+        )
         val AUTH_PREFERENCE_NAMES = listOf(
             "lw_apikey",
             "lw_apisecret",

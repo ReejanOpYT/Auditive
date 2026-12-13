@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import com.auditive.com.data.local.db.AccountDao
+import com.auditive.com.data.local.db.AccountEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -37,6 +39,7 @@ data class SessionData(
 class SessionPreferences @Inject constructor(
     private val dataStore: DataStore<Preferences>,
     private val externalScope: CoroutineScope,
+    private val accountDao: AccountDao,
 ) {
     private object Keys {
         val API_KEY = stringPreferencesKey("lw_apikey")
@@ -45,11 +48,8 @@ class SessionPreferences @Inject constructor(
         val USERNAME = stringPreferencesKey("lw_username")
         val GUEST_MODE = booleanPreferencesKey("lw_guest_mode")
 
-        // Local email/password account. Only a PBKDF2 hash + per-account salt
-        // are stored, never the password itself.
-        val LOCAL_EMAIL = stringPreferencesKey("lw_local_email")
-        val LOCAL_HASH = stringPreferencesKey("lw_local_hash")
-        val LOCAL_SALT = stringPreferencesKey("lw_local_salt")
+        // Local account session state. The account row itself lives in
+        // AccountDatabase; only the signed-in flag and lockout counters are here.
         val LOCAL_SIGNED_IN = booleanPreferencesKey("lw_local_signed_in")
         val LOCAL_ATTEMPTS = intPreferencesKey("lw_local_attempts")
         val LOCAL_LOCK_UNTIL = longPreferencesKey("lw_local_lock_until")
@@ -100,9 +100,8 @@ class SessionPreferences @Inject constructor(
     val isGuestMode: Boolean get() = guestMode.value
 
     /** Email of the local account, or "" when none was created yet. */
-    val localAccountEmail: StateFlow<String> = dataStore.data
-        .recoverPreferences("SessionPreferences.localEmail")
-        .map { p -> p.readSafely(Keys.LOCAL_EMAIL) ?: "" }
+    val localAccountEmail: StateFlow<String> = accountDao.observe()
+        .map { account -> account?.email ?: "" }
         .stateIn(
             scope = externalScope,
             started = SharingStarted.Eagerly,
@@ -123,15 +122,18 @@ class SessionPreferences @Inject constructor(
     suspend fun createLocalAccount(email: String, password: String): Result<Unit> {
         val normalized = email.trim().lowercase()
         validateCredentials(normalized, password)?.let { return Result.failure(IllegalArgumentException(it)) }
-        val existing = dataStore.data.first()[Keys.LOCAL_EMAIL]
-        if (!existing.isNullOrBlank()) return Result.failure(IllegalStateException("An account already exists on this device"))
+        if (accountDao.first() != null) return Result.failure(IllegalStateException("An account already exists on this device"))
 
         val salt = randomSaltHex()
-        val hash = hashPassword(password, salt)
+        accountDao.upsert(
+            AccountEntity(
+                email = normalized,
+                passwordHash = hashPassword(password, salt),
+                salt = salt,
+                createdAtMillis = System.currentTimeMillis(),
+            ),
+        )
         dataStore.edit {
-            it[Keys.LOCAL_EMAIL] = normalized
-            it[Keys.LOCAL_SALT] = salt
-            it[Keys.LOCAL_HASH] = hash
             it[Keys.LOCAL_SIGNED_IN] = true
             it[Keys.LOCAL_ATTEMPTS] = 0
             it.remove(Keys.LOCAL_LOCK_UNTIL)
@@ -150,14 +152,11 @@ class SessionPreferences @Inject constructor(
             val seconds = ((lockUntil - now) / 1000).coerceAtLeast(1)
             return Result.failure(IllegalStateException("Too many attempts. Try again in ${seconds}s"))
         }
-        val storedEmail = prefs[Keys.LOCAL_EMAIL]
-        val salt = prefs[Keys.LOCAL_SALT]
-        val hash = prefs[Keys.LOCAL_HASH]
-        if (storedEmail.isNullOrBlank() || salt == null || hash == null) {
-            return Result.failure(IllegalStateException("No account yet. Create one first"))
-        }
-        val valid = normalized == storedEmail && constantTimeEquals(hashPassword(password, salt), hash)
+        val account = accountDao.findByEmail(normalized)
+            ?: return Result.failure(IllegalStateException("No account yet. Create one first"))
+        val valid = constantTimeEquals(hashPassword(password, account.salt), account.passwordHash)
         if (valid) {
+            accountDao.markLogin(normalized, now)
             dataStore.edit {
                 it[Keys.LOCAL_SIGNED_IN] = true
                 it[Keys.LOCAL_ATTEMPTS] = 0
@@ -289,6 +288,8 @@ class SessionPreferences @Inject constructor(
      *  exactly like the original's localStorage.clear(). */
     suspend fun clearAll() {
         dataStore.edit { it.clear() }
+        // Privacy: "clear all data" must also remove the on-device account row.
+        accountDao.clear()
     }
 }
 

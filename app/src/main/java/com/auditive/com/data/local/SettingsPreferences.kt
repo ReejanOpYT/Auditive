@@ -84,7 +84,10 @@ enum class LyricsProvider(val id: String, val title: String, val subtitle: Strin
 
     companion object {
         fun fromId(id: String?): LyricsProvider =
-            entries.firstOrNull { it.id == id } ?: AUTO
+            // Backups made by the previous LastWave-based build stored the
+            // old provider id; keep restoring them instead of silently
+            // falling back to Auto.
+            if (id == "lastwave") AUDITIVE else entries.firstOrNull { it.id == id } ?: AUTO
     }
 }
 
