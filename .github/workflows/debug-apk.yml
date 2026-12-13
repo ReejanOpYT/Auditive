@@ -2,6 +2,8 @@ name: Debug APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ auditive-source ]
 
 jobs:
   build-debug:
