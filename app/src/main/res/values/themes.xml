@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base theme while Compose hosts the UI: no action bar, transparent bars. -->
-    <style name="Theme.LastWave" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.Auditive" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
@@ -12,7 +12,7 @@
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Auditive.BottomSheetDialog</item>
     </style>
 
-    <style name="ThemeOverlay.LastWave.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+    <style name="ThemeOverlay.Auditive.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="q">false</item>
@@ -24,7 +24,7 @@
     <!-- Splash theme: matches the app's dark hue-0 background (the md
          background token at hue 0, chroma 5%, lightness 6%) so there's no
          flash before Compose draws. -->
-    <style name="Theme.LastWave.Splash" parent="Theme.LastWave">
+    <style name="Theme.Auditive.Splash" parent="Theme.Auditive">
         <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/splash_background</item>
         <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/ic_splash_logo</item>
         <item name="postSplashScreenTheme">@style/Theme.Auditive</item>
@@ -32,15 +32,15 @@
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
         <item name="splashScreenIconSize">@dimen/splashscreen_icon_size_no_background</item>
     </style>
-    <style name="Theme.LastWave.Splash.Desktop" parent="Theme.LastWave.Splash">
+    <style name="Theme.Auditive.Splash.Desktop" parent="Theme.Auditive.Splash">
         <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/ic_splash_logo_desktop</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_desktop</item>
     </style>
-    <style name="Theme.LastWave.Splash.White" parent="Theme.LastWave.Splash">
+    <style name="Theme.Auditive.Splash.White" parent="Theme.Auditive.Splash">
         <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/ic_splash_logo_white</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_white</item>
     </style>
-    <style name="Theme.LastWave.Splash.Black" parent="Theme.LastWave.Splash">
+    <style name="Theme.Auditive.Splash.Black" parent="Theme.Auditive.Splash">
         <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/ic_splash_logo_black</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_black</item>
     </style>

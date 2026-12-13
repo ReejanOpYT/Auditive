@@ -68,7 +68,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.LastWave.Splash"
+        android:theme="@style/Theme.Auditive.Splash"
         android:usesCleartextTraffic="false"
         android:networkSecurityConfig="@xml/network_security_config"
         android:localeConfig="@xml/locales_config"
@@ -95,7 +95,7 @@
             android:name=".MainShellActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:theme="@style/Theme.LastWave.Splash"
+            android:theme="@style/Theme.Auditive.Splash"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize">
 
@@ -198,7 +198,7 @@
             android:name=".MainShellActivityDesktop"
             android:exported="false"
             android:launchMode="singleTask"
-            android:theme="@style/Theme.LastWave.Splash.Desktop"
+            android:theme="@style/Theme.Auditive.Splash.Desktop"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize" />
 
@@ -206,7 +206,7 @@
             android:name=".MainShellActivityWhite"
             android:exported="false"
             android:launchMode="singleTask"
-            android:theme="@style/Theme.LastWave.Splash.White"
+            android:theme="@style/Theme.Auditive.Splash.White"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize" />
 
@@ -214,7 +214,7 @@
             android:name=".MainShellActivityBlack"
             android:exported="false"
             android:launchMode="singleTask"
-            android:theme="@style/Theme.LastWave.Splash.Black"
+            android:theme="@style/Theme.Auditive.Splash.Black"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize" />
 

@@ -34,7 +34,7 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
-            android:theme="@style/Theme.LastWave.Tv"
+            android:theme="@style/Theme.Auditive.Tv"
             android:banner="@drawable/tv_banner"
             android:icon="@drawable/tv_launcher_icon"
             android:windowSoftInputMode="adjustResize">
