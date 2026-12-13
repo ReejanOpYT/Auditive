@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: GPL-3.0-only
  *
- * This file is part of LastWave.
+ * This file is part of Auditive.
  *
  * LastWave is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,7 +29,7 @@
 #include <memory>
 #include <mutex>
 
-namespace lastwave::audio {
+namespace auditive::audio {
 
 // PCM encodings shared with Kotlin (InternalDirectStream). Keep in sync.
 enum DirectEncoding : std::int32_t {
@@ -151,4 +151,4 @@ private:
     std::atomic<std::int64_t> underruns_{0};
 };
 
-}  // namespace lastwave::audio
+}  // namespace auditive::audio

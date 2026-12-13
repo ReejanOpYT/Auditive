@@ -13,7 +13,7 @@ evaluationDependsOn(":app")
 val phoneAndroid = project(":app").extensions.getByType<AppExtension>()
 
 android {
-    namespace = "com.lastwave.wear"
+    namespace = "com.auditive.wear"
     compileSdk = 37
 
     defaultConfig {
@@ -133,7 +133,7 @@ dependencies {
 sentry {
     val sentryToken = System.getenv("SENTRY_AUTH_TOKEN")?.takeIf { it.isNotBlank() }
     org.set("clash-projects")
-    projectName.set("lastwave-wear")
+    projectName.set("auditive-wear")
     authToken.set(sentryToken)
     autoUploadProguardMapping.set(sentryToken != null)
     includeSourceContext.set(sentryToken != null)

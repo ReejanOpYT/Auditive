@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: GPL-3.0-only
  *
- * This file is part of LastWave.
+ * This file is part of Auditive.
  *
  * LastWave is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -34,7 +34,7 @@
 #include <mutex>
 #include <vector>
 
-namespace lastwave::audio {
+namespace auditive::audio {
 
 class AudioEngine final : public oboe::AudioStreamDataCallback,
                           public oboe::AudioStreamErrorCallback {
@@ -210,4 +210,4 @@ private:
     std::size_t underrunDecayIntervalFrames_{0};
 };
 
-}  // namespace lastwave::audio
+}  // namespace auditive::audio

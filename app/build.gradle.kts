@@ -108,7 +108,7 @@ abstract class PrepareNativeBridgeTask : DefaultTask() {
             val salt = ByteArray(16).also { rng.nextBytes(it) }
             val keyBytes = if (cert.startsWith("PLACEHOLDER")) {
                 MessageDigest.getInstance("SHA-256")
-                    .digest("LASTWAVE_DEV_FALLBACK_KEY".toByteArray(Charsets.UTF_8))
+                    .digest("AUDITIVE_DEV_FALLBACK_KEY".toByteArray(Charsets.UTF_8))
             } else {
                 cert.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
             }
@@ -191,7 +191,7 @@ abstract class PrepareNativeBridgeTask : DefaultTask() {
 val androidTv = providers.gradleProperty("androidTv").orNull.toBoolean()
 
 android {
-    namespace = "com.lastwave.app"
+    namespace = "com.auditive.com"
     compileSdk = 37
 
     val localProps = Properties().apply {
@@ -246,7 +246,7 @@ android {
     val vivoOrigin = (project.findProperty("vivoOrigin") as? String)?.toBoolean() == true
 
     defaultConfig {
-        applicationId = if (vivoOrigin) "com.tencent.qqmusic" else "com.lastwave.app"
+        applicationId = if (vivoOrigin) "com.tencent.qqmusic" else "com.auditive.com"
         buildConfigField("boolean", "VIVO_ORIGIN", vivoOrigin.toString())
         buildConfigField("boolean", "ANDROID_TV", androidTv.toString())
         // Sentry project per app: the TV build reports to its own project. SENTRY_DSN overrides.
@@ -538,7 +538,7 @@ dependencies {
     // Pinned to the same 1.9.0 line as exoplayer/hls to match 16 KB FFmpeg.
     implementation("androidx.media3:media3-exoplayer-dash:1.9.0")
     // MediaBrowserServiceCompat/MediaSessionCompat bridge used by Android
-    // Auto to browse the LastWave library and control the same player.
+    // Auto to browse the Auditive library and control the same player.
     implementation("androidx.media:media:1.7.0")
 
     // GPLv3 Media3-matched 16 KB-aligned FFmpeg software decoder (distribution must comply).
@@ -636,7 +636,7 @@ tasks.matching {
 sentry {
     val sentryToken = System.getenv("SENTRY_AUTH_TOKEN")?.takeIf { it.isNotBlank() }
     org.set("clash-projects")
-    projectName.set(if (androidTv) "lastwave-tv" else "lastwave-android")
+    projectName.set(if (androidTv) "auditive-tv" else "auditive-android")
     authToken.set(sentryToken)
     autoUploadProguardMapping.set(sentryToken != null)
     includeSourceContext.set(sentryToken != null)

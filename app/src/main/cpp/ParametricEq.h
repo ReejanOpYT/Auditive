@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: GPL-3.0-only
  *
- * This file is part of LastWave.
+ * This file is part of Auditive.
  *
  * LastWave is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -25,7 +25,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace lastwave::audio {
+namespace auditive::audio {
 
 /**
  * Parametric equalizer (AutoEQ / manual PEQ).
@@ -140,4 +140,4 @@ private:
     std::uint32_t ditherState_{0x12345678U};
 };
 
-}  // namespace lastwave::audio
+}  // namespace auditive::audio

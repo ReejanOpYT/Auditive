@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: GPL-3.0-only
  *
- * This file is part of LastWave.
+ * This file is part of Auditive.
  *
  * LastWave is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -26,7 +26,7 @@
 #include <cstdint>
 #include <cstring>
 
-namespace lastwave::audio {
+namespace auditive::audio {
 
 enum class PcmFormat : std::int32_t {
     Int16 = 0,
@@ -157,4 +157,4 @@ public:
     }
 };
 
-}  // namespace lastwave::audio
+}  // namespace auditive::audio

@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: GPL-3.0-only
  *
- * This file is part of LastWave.
+ * This file is part of Auditive.
  *
  * LastWave is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -27,7 +27,7 @@
 #include <cstring>
 #include <limits>
 
-namespace lastwave::audio {
+namespace auditive::audio {
 namespace {
 
 constexpr double kPi = 3.1415926535897932384626433832795;
@@ -877,4 +877,4 @@ void AudioEngine::buildFadeCurve(std::int32_t sampleRate) {
     }
 }
 
-}  // namespace lastwave::audio
+}  // namespace auditive::audio

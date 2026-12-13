@@ -51,7 +51,7 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <com.lastwave.app.playback.WaveformView
+        <com.auditive.com.playback.WaveformView
             android:id="@+id/overlay_wave"
             android:layout_width="30dp"
             android:layout_height="22dp"

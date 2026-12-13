@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: GPL-3.0-only
  *
- * This file is part of LastWave.
+ * This file is part of Auditive.
  *
  * LastWave is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,7 +29,7 @@
 #include <cstring>
 #include <vector>
 
-namespace lastwave::audio {
+namespace auditive::audio {
 namespace {
 
 constexpr const char* kTag = "DirectOutputStream";
@@ -443,4 +443,4 @@ void DirectOutputStream::onErrorAfterClose(oboe::AudioStream*, oboe::Result erro
     started_.store(false, std::memory_order_release);
 }
 
-}  // namespace lastwave::audio
+}  // namespace auditive::audio

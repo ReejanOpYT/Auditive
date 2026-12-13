@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: GPL-3.0-only
  *
- * This file is part of LastWave.
+ * This file is part of Auditive.
  *
  * LastWave is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -27,7 +27,7 @@
 #include <cstring>
 #include <memory>
 
-namespace lastwave::audio {
+namespace auditive::audio {
 
 // Single-producer/single-consumer ring. The producer publishes samples with a
 // release store; the Oboe consumer observes them with an acquire load. Indices
@@ -127,4 +127,4 @@ private:
     alignas(64) std::atomic<std::uint64_t> readIndex_{0};
 };
 
-}  // namespace lastwave::audio
+}  // namespace auditive::audio
