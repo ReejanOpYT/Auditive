@@ -82,18 +82,30 @@ class LaunchGateViewModel @Inject constructor(
         data object MainShell : GateTarget
     }
 
+    private data class GateBase(
+        val authState: AuthState,
+        val session: com.lastwave.app.data.local.SessionData,
+        val guestMode: Boolean,
+        val ytConnected: Boolean,
+        val hasAddon: Boolean,
+    )
+
     val gateTarget: kotlinx.coroutines.flow.StateFlow<GateTarget> =
         kotlinx.coroutines.flow.combine(
-            authRepository.authState,
-            sessionPreferences.session,
-            sessionPreferences.guestMode,
-            ytAuthManager.connection,
-            settingsPreferences.settings.map { it.enabledHttpAddons.isNotEmpty() }.distinctUntilChanged(),
+            kotlinx.coroutines.flow.combine(
+                authRepository.authState,
+                sessionPreferences.session,
+                sessionPreferences.guestMode,
+                ytAuthManager.connection,
+                settingsPreferences.settings.map { it.enabledHttpAddons.isNotEmpty() }.distinctUntilChanged(),
+            ) { authState, session, guestMode, ytConnection, hasAddon ->
+                GateBase(authState, session, guestMode, ytConnection.isConnected, hasAddon)
+            },
             sessionPreferences.localAccountSignedIn,
-        ) { authState, session, guestMode, ytConnection, hasAddon, localSignedIn ->
+        ) { base, localSignedIn ->
             when {
-                !session.isLoaded || authState is AuthState.Unknown -> GateTarget.Loading
-                authState is AuthState.SignedIn || guestMode || ytConnection.isConnected || hasAddon || localSignedIn -> GateTarget.MainShell
+                !base.session.isLoaded || base.authState is AuthState.Unknown -> GateTarget.Loading
+                base.authState is AuthState.SignedIn || base.guestMode || base.ytConnected || base.hasAddon || localSignedIn -> GateTarget.MainShell
                 else -> GateTarget.Login
             }
         }.stateIn(
