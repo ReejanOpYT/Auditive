@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="custom_bg" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_custom_bg">
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="com.auditive.app" android:targetClass="com.auditive.app.CustomBackgroundActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="import_m3u" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_import_m3u">
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="com.auditive.app" android:targetClass="com.auditive.app.island.M3uActivity" />
+    </shortcut>
+</shortcuts>

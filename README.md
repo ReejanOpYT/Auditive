@@ -56,6 +56,9 @@ Auditive is a Jetpack Compose music app. This repo contains a **rebuilt + re-sig
 - **"Works without login": NOT verified / not patched.** No app source; original app may or may not require login for some features. This patch does **not** remove any login; can't confirm offline.
 - **"User data fully encrypted": NOT implemented / not verified.** APK-only can't add real at-rest encryption (keys, DB, backups) safely. This build does **not** encrypt user data; original `android:allowBackup="true"`. **Not** a security guarantee. Needs app source + key management + on-device testing.
 
+## Single launcher icon (sub-apps moved into app shortcuts)
+- Removed separate launcher icons for **Custom Background** and **Import M3U**. One **Auditive** icon remains; long-press it for **static shortcuts** (`res/xml/shortcuts.xml`) to *Custom Background* and *Import M3U*. Controls still reachable; `.m3u` VIEW intents still work. (Shortcuts require a launcher that supports them; not tested on-device.)
+- **Login / "firewall" / Google login / cloud-saving songs+playlists: NOT implemented.** APK-only patching cannot add real Google OAuth (needs an OAuth client ID tied to package+signature, Google Play services, and a backend) or a secure firewall. A fake local login would be bypassable and would claim security it doesn't have. The app already stores songs/playlists locally. Needs app source + backend.
 ## Credits
 - **Reejan** — app + this patched build. See `CREDITS.md`.
 
