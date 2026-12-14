@@ -53,6 +53,7 @@ class SessionPreferences @Inject constructor(
         val LOCAL_SIGNED_IN = booleanPreferencesKey("lw_local_signed_in")
         val LOCAL_ATTEMPTS = intPreferencesKey("lw_local_attempts")
         val LOCAL_LOCK_UNTIL = longPreferencesKey("lw_local_lock_until")
+        val LOCAL_LOCK_COUNT = intPreferencesKey("lw_local_lock_count")
     }
 
     val session: StateFlow<SessionData> = dataStore.data
@@ -137,12 +138,13 @@ class SessionPreferences @Inject constructor(
             it[Keys.LOCAL_SIGNED_IN] = true
             it[Keys.LOCAL_ATTEMPTS] = 0
             it.remove(Keys.LOCAL_LOCK_UNTIL)
+            it[Keys.LOCAL_LOCK_COUNT] = 0
             it[Keys.GUEST_MODE] = false
         }
         return Result.success(Unit)
     }
 
-    /** Signs in to the local account. Locks for 30s after five wrong attempts. */
+    /** Signs in to the local account. Wrong attempts back off exponentially. */
     suspend fun signInLocal(email: String, password: String): Result<Unit> {
         val normalized = email.trim().lowercase()
         val prefs = dataStore.data.first()
@@ -161,6 +163,7 @@ class SessionPreferences @Inject constructor(
                 it[Keys.LOCAL_SIGNED_IN] = true
                 it[Keys.LOCAL_ATTEMPTS] = 0
                 it.remove(Keys.LOCAL_LOCK_UNTIL)
+                it[Keys.LOCAL_LOCK_COUNT] = 0
                 it[Keys.GUEST_MODE] = false
             }
             return Result.success(Unit)
@@ -169,7 +172,12 @@ class SessionPreferences @Inject constructor(
         dataStore.edit {
             it[Keys.LOCAL_ATTEMPTS] = attempts
             if (attempts >= 5) {
-                it[Keys.LOCAL_LOCK_UNTIL] = now + 30_000L
+                // 30s, 60s, 2m, 4m ... capped at 10m, so repeated guessing
+                // gets expensive without locking a legitimate user out forever.
+                val lockCount = ((prefs[Keys.LOCAL_LOCK_COUNT] ?: 0) + 1).coerceAtMost(6)
+                val lockMs = (30_000L shl (lockCount - 1)).coerceAtMost(600_000L)
+                it[Keys.LOCAL_LOCK_UNTIL] = now + lockMs
+                it[Keys.LOCAL_LOCK_COUNT] = lockCount
                 it[Keys.LOCAL_ATTEMPTS] = 0
             }
         }

@@ -248,7 +248,8 @@ class ThemeRepository @Inject constructor(
         },
     ) { prefs: ThemePrefs, dynamic: String?, nowPlaying: ArtworkAccent?, misc: MiscSettings ->
         val isAmoled = prefs.amoled
-        val isGlass = prefs.liquidGlass
+        // Liquid Glass is a permanent part of Auditive's design.
+        val isGlass = true
         val isAuditive = prefs.lastWaveTheme
         val useLegacy = true
         val nowPlayingActive = misc.dynamicNowPlayingEnabled && nowPlaying != null && !isAuditive
@@ -302,7 +303,7 @@ class ThemeRepository @Inject constructor(
             useCustomFont = misc.useCustomFont,
             useBoldFont = misc.useBoldFont,
             liquidGlass = isGlass,
-            md3NavBar = prefs.md3NavBar,
+            md3NavBar = true,
             hideNavTabs = prefs.hideNavTabs,
             uiHaptics = prefs.uiHaptics,
             isNowPlayingThemed = nowPlayingActive,
@@ -322,8 +323,8 @@ class ThemeRepository @Inject constructor(
             mode = AccentMode.DYNAMIC,
             accentColorHex = "#006B58",
             useCustomFont = true,
-            liquidGlass = false,
-            md3NavBar = false,
+            liquidGlass = true,
+            md3NavBar = true,
             hideNavTabs = false,
             isAuditiveTheme = false,
             useLegacyColors = true,

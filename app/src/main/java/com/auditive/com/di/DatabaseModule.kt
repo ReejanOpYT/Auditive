@@ -321,6 +321,8 @@ object DatabaseModule {
     @Singleton
     fun provideAccountDatabase(@ApplicationContext context: Context): AccountDatabase =
         Room.databaseBuilder(context, AccountDatabase::class.java, "auditive_accounts.db")
+            // WAL keeps the tiny account table readable while a login writes.
+            .setJournalMode(androidx.room.RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
             .build()
 
     @Provides

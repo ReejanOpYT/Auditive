@@ -2758,11 +2758,11 @@ fun SettingsScreen(
                                 icon = Icons.AutoMirrored.Rounded.Send,
                                 iconContainer = MaterialTheme.colorScheme.primaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                title = stringResource(R.string.settings_updates_support),
-                                subtitle = stringResource(R.string.set_tg_sub),
+                                title = "GitHub",
+                                subtitle = "github.com/ReejanOpYT",
                                 onClick = {
-                                    if (!openTelegramChannel(context, "clashprojects")) {
-                                        viewModel.showToast(context.getString(R.string.toast_no_browser_tg))
+                                    if (!startActivitySafely(context, Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/ReejanOpYT")))) {
+                                        viewModel.showToast(context.getString(R.string.toast_no_browser))
                                     }
                                 },
                                 position = position,
@@ -2772,10 +2772,10 @@ fun SettingsScreen(
                                 icon = Icons.Rounded.Group,
                                 iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
-                                title = stringResource(R.string.set_discord_support),
-                                subtitle = stringResource(R.string.set_discord_support_sub),
+                                title = "Discord",
+                                subtitle = "reejan.exe",
                                 onClick = {
-                                    val discordIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/TMCEPSUNk2"))
+                                    val discordIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.com/users/1293127492982407195"))
                                     if (!startActivitySafely(context, discordIntent)) {
                                         viewModel.showToast(context.getString(R.string.toast_no_browser))
                                     }
@@ -2787,11 +2787,11 @@ fun SettingsScreen(
                                 icon = Icons.Rounded.AutoAwesome,
                                 iconContainer = MaterialTheme.colorScheme.primaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                title = stringResource(R.string.settings_more_from_us),
-                                subtitle = stringResource(R.string.set_more_apps_sub),
+                                title = "Instagram",
+                                subtitle = "ik.reejan.exe",
                                 onClick = {
-                                    if (!openTelegramChannel(context, "MaterialYouApp")) {
-                                        viewModel.showToast(context.getString(R.string.toast_no_browser_tg))
+                                    if (!startActivitySafely(context, Intent(Intent.ACTION_VIEW, Uri.parse("https://instagram.com/ik.reejan.exe")))) {
+                                        viewModel.showToast(context.getString(R.string.toast_no_browser))
                                     }
                                 },
                                 position = position,

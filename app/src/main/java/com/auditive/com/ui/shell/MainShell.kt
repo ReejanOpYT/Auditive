@@ -1405,7 +1405,7 @@ private fun JoinSupportDialog(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
                         .clickable {
-                            openMaterialYouChannel(context)
+                            openReejanGitHub(context)
                             onDismiss()
                         },
                     color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.70f),
@@ -1426,7 +1426,7 @@ private fun JoinSupportDialog(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.Send,
-                                    contentDescription = textContext.getString(R.string.profile_material_you_channel),
+                                    contentDescription = "GitHub",
                                     tint = Color(0xFF24A1DE),
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -1434,13 +1434,13 @@ private fun JoinSupportDialog(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = textContext.getString(R.string.profile_material_you_apps),
+                                text = "GitHub · ReejanOpYT",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
-                                text = "t.me/MaterialYouApp",
+                                text = "github.com/ReejanOpYT",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -1460,7 +1460,7 @@ private fun JoinSupportDialog(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
                         .clickable {
-                            openTelegramSupport(context)
+                            openReejanDiscord(context)
                             onDismiss()
                         },
                     color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.70f),
@@ -1481,7 +1481,7 @@ private fun JoinSupportDialog(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.Send,
-                                    contentDescription = textContext.getString(R.string.profile_telegram_support),
+                                    contentDescription = "Discord",
                                     tint = Color(0xFF24A1DE),
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -1489,13 +1489,13 @@ private fun JoinSupportDialog(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = textContext.getString(R.string.profile_clashprojects_support),
+                                text = "Discord · reejan.exe",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
-                                text = textContext.getString(R.string.profile_clashprojects_on_telegram),
+                                text = "discord.com/users/1293127492982407195",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -1515,7 +1515,7 @@ private fun JoinSupportDialog(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
                         .clickable {
-                            openDiscordSupport(context)
+                            openReejanInstagram(context)
                             onDismiss()
                         },
                     color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.70f),
@@ -1536,7 +1536,7 @@ private fun JoinSupportDialog(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Rounded.Group,
-                                    contentDescription = textContext.getString(R.string.set_discord_support),
+                                    contentDescription = "Instagram",
                                     tint = Color(0xFF5865F2),
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -1544,13 +1544,13 @@ private fun JoinSupportDialog(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = textContext.getString(R.string.profile_auditive_discord),
+                                text = "Instagram · ik.reejan.exe",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
-                                text = textContext.getString(R.string.profile_community_and_discussions),
+                                text = "instagram.com/ik.reejan.exe",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -1580,50 +1580,25 @@ private fun JoinSupportDialog(
     )
 }
 
-private fun openMaterialYouChannel(context: android.content.Context) {
-    val tgIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("tg://resolve?domain=MaterialYouApp")).apply {
-        setPackage("org.telegram.messenger")
+private fun openReejanLink(context: android.content.Context, url: String) {
+    val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).apply {
         addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
     }
-    val genericTgIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("tg://resolve?domain=MaterialYouApp")).apply {
-        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    val webIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/MaterialYouApp")).apply {
-        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    val success = runCatching { context.startActivity(tgIntent); true }.getOrDefault(false) ||
-        runCatching { context.startActivity(genericTgIntent); true }.getOrDefault(false) ||
-        runCatching { context.startActivity(webIntent); true }.getOrDefault(false)
+    val success = runCatching { context.startActivity(intent); true }.getOrDefault(false)
     if (!success) {
-        android.widget.Toast.makeText(context, com.auditive.com.util.AppLocaleManager.wrap(context).getString(R.string.profile_no_browser), android.widget.Toast.LENGTH_SHORT).show()
+        android.widget.Toast.makeText(
+            context,
+            com.auditive.com.util.AppLocaleManager.wrap(context).getString(R.string.profile_browser_hint),
+            android.widget.Toast.LENGTH_SHORT,
+        ).show()
     }
 }
 
-private fun openTelegramSupport(context: android.content.Context) {
-    val tgIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("tg://resolve?domain=clashprojects")).apply {
-        setPackage("org.telegram.messenger")
-        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    val genericTgIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("tg://resolve?domain=clashprojects")).apply {
-        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    val webIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/clashprojects")).apply {
-        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    val success = runCatching { context.startActivity(tgIntent); true }.getOrDefault(false) ||
-        runCatching { context.startActivity(genericTgIntent); true }.getOrDefault(false) ||
-        runCatching { context.startActivity(webIntent); true }.getOrDefault(false)
-    if (!success) {
-        android.widget.Toast.makeText(context, com.auditive.com.util.AppLocaleManager.wrap(context).getString(R.string.profile_no_browser), android.widget.Toast.LENGTH_SHORT).show()
-    }
-}
+private fun openReejanGitHub(context: android.content.Context) =
+    openReejanLink(context, "https://github.com/ReejanOpYT")
 
-private fun openDiscordSupport(context: android.content.Context) {
-    val discordIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://discord.gg/DmyM2p2fMe")).apply {
-        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    val success = runCatching { context.startActivity(discordIntent); true }.getOrDefault(false)
-    if (!success) {
-        android.widget.Toast.makeText(context, com.auditive.com.util.AppLocaleManager.wrap(context).getString(R.string.profile_browser_hint), android.widget.Toast.LENGTH_SHORT).show()
-    }
-}
+private fun openReejanDiscord(context: android.content.Context) =
+    openReejanLink(context, "https://discord.com/users/1293127492982407195")
+
+private fun openReejanInstagram(context: android.content.Context) =
+    openReejanLink(context, "https://instagram.com/ik.reejan.exe")

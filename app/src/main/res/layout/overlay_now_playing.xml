@@ -18,8 +18,8 @@
 
         <ImageView
             android:id="@+id/overlay_artwork"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
             android:contentDescription="@null"
             android:scaleType="centerCrop"
             android:src="@drawable/ic_wave_widget_music" />
@@ -39,7 +39,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
                 android:textColor="#FFFFFFFF"
-                android:textSize="15sp" />
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/overlay_artist"
@@ -48,13 +48,13 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="#B3FFFFFF"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
         </LinearLayout>
 
         <com.auditive.com.playback.WaveformView
             android:id="@+id/overlay_wave"
-            android:layout_width="30dp"
-            android:layout_height="22dp"
+            android:layout_width="26dp"
+            android:layout_height="20dp"
             android:layout_marginStart="8dp" />
     </LinearLayout>
 

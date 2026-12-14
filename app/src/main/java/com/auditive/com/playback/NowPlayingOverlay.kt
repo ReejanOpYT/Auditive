@@ -75,6 +75,15 @@ internal class NowPlayingOverlay(private val service: MusicPlaybackService) {
         override fun run() = refresh()
     }
 
+    /** The expanded card folds back to the small pill after a few idle seconds. */
+    private val autoCollapse = Runnable {
+        if (expanded) {
+            expanded = false
+            applyExpanded(false, animate = true)
+            refresh()
+        }
+    }
+
     /** Feeds a playback state snapshot; called for every player tick. */
     fun onState(state: MusicPlayerState) {
         lastState = state
@@ -363,6 +372,8 @@ internal class NowPlayingOverlay(private val service: MusicPlaybackService) {
         val attached = root ?: return
         val layoutParams = params ?: return
         overlayViews.expanded.visibility = if (value) View.VISIBLE else View.GONE
+        handler.removeCallbacks(autoCollapse)
+        if (value) handler.postDelayed(autoCollapse, AUTO_COLLAPSE_MS)
         if (!value) overlayViews.expanded.animate().cancel()
         (attached.background as? GradientDrawable)?.cornerRadius = dp(if (value) 22 else 18).toFloat()
         layoutParams.width = widthFor(value)
@@ -459,7 +470,9 @@ internal class NowPlayingOverlay(private val service: MusicPlaybackService) {
         return if (expanded) {
             minOf(screenWidth - dp(24), dp(480)).coerceAtLeast(dp(200))
         } else {
-            minOf(dp(300), screenWidth - dp(32)).coerceAtLeast(dp(220))
+            // Keep the collapsed pill as small as Spotify's so it stays out
+            // of the way in games and other full-screen apps.
+            minOf(dp(236), screenWidth - dp(24)).coerceAtLeast(dp(180))
         }
     }
 
@@ -510,6 +523,7 @@ internal class NowPlayingOverlay(private val service: MusicPlaybackService) {
         const val PREFERENCES_NAME = "now_playing_overlay"
         const val KEY_PERMISSION_PROMPTED = "permission_prompted"
         const val PAUSE_GRACE_MS = 8_000L
+        const val AUTO_COLLAPSE_MS = 7_000L
         const val TICK_MS = 1_000L
         const val EXPANDED_TICK_MS = 250L
         const val SEEK_UPDATE_MS = 250L
