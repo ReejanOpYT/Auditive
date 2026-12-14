@@ -281,7 +281,11 @@ fun JamUpNext(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("${i + 1}", fontSize = 12.sp, color = accent, fontWeight = FontWeight.Bold, modifier = Modifier.width(22.dp))
                     Text(
-                        text = if (t.artist.isBlank()) t.title else "${t.title} · ${t.artist}",
+                        text = buildString {
+                            append(t.title)
+                            if (t.artist.isNotBlank()) append(" · ").append(t.artist)
+                            t.suggestedBy?.takeIf { it.isNotBlank() }?.let { append(" · by ").append(it) }
+                        },
                         fontSize = 13.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
