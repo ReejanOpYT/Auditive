@@ -259,8 +259,8 @@ android {
         buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
         minSdk = (project.findProperty("minSdk") as? String)?.toIntOrNull() ?: 29
         targetSdk = 35
-        versionCode = 44
-        versionName = "6.3"
+        versionCode = 45
+        versionName = "6.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         (project.findProperty("targetAbis") as? String)?.let { prop ->

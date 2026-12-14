@@ -11,23 +11,30 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PersonOutline
 import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -83,12 +90,16 @@ fun LoginScreen(
     localAccountSignedIn: Boolean = false,
     localAuthError: String? = null,
     onDismissLocalAuthError: (() -> Unit)? = null,
+    onOpenPrivacyPolicy: (() -> Unit)? = null,
+    onOpenLegalNotice: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     var localEmail by remember { mutableStateOf("") }
     var localPassword by remember { mutableStateOf("") }
     var localFormError by remember { mutableStateOf<String?>(null) }
+    var showPassword by remember { mutableStateOf(false) }
+    var acceptedTerms by remember { mutableStateOf(false) }
     var restoreReadError by remember {
         mutableStateOf(
             if (com.auditive.com.di.DataStoreModule.consumePrefsReset()) context.getString(R.string.login_prefs_reset) else null,
@@ -217,10 +228,34 @@ fun LoginScreen(
                         label = { Text("Password") },
                         singleLine = true,
                         enabled = !isBusy,
-                        visualTransformation = PasswordVisualTransformation(),
+                        visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        trailingIcon = {
+                            IconButton(onClick = { showPassword = !showPassword }) {
+                                Icon(
+                                    if (showPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                    contentDescription = null,
+                                )
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    if (localPassword.isNotEmpty()) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Rounded.CheckCircle,
+                                contentDescription = null,
+                                tint = if (localPassword.length >= 8) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                "At least 8 characters",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (localPassword.length >= 8) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                     Spacer(Modifier.height(8.dp))
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -246,14 +281,43 @@ fun LoginScreen(
                                     onLocalCreateAccount?.invoke(localEmail, localPassword)
                                 }
                             },
-                            enabled = !isBusy,
+                            enabled = !isBusy && acceptedTerms,
                             shapes = ButtonDefaults.shapes(),
                             modifier = Modifier.weight(1f),
                         ) { Text("Create") }
                     }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = acceptedTerms, onCheckedChange = { acceptedTerms = it })
+                        Text(
+                            "I agree to the Privacy Policy and Legal Notice",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Row {
+                        if (onOpenPrivacyPolicy != null) {
+                            TextButton(onClick = onOpenPrivacyPolicy) { Text("Privacy Policy") }
+                        }
+                        if (onOpenLegalNotice != null) {
+                            TextButton(onClick = onOpenLegalNotice) { Text("Legal Notice") }
+                        }
+                    }
+                    Text(
+                        "Songs and playlists stay on this device. Use Backup & Restore to move them.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     if (localAccountSignedIn && localAccountEmail.isNotBlank()) {
                         Spacer(Modifier.height(4.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Rounded.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
                             Text(
                                 "Signed in as $localAccountEmail",
                                 style = MaterialTheme.typography.bodySmall,

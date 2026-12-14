@@ -396,6 +396,20 @@ private fun RootNavHost(navController: NavHostController) {
                 localAccountSignedIn = localSignedIn,
                 localAuthError = localAuthError,
                 onDismissLocalAuthError = authViewModel::dismissLocalAuthError,
+                onOpenPrivacyPolicy = { navController.navigate(Screen.PrivacyPolicy.route) },
+                onOpenLegalNotice = { navController.navigate(Screen.LegalNotice.route) },
+            )
+        }
+
+        composable(Screen.PrivacyPolicy.route) {
+            com.auditive.com.ui.settings.PrivacyPolicyScreen(
+                onBack = { navController.safePopBackStack() },
+            )
+        }
+
+        composable(Screen.LegalNotice.route) {
+            com.auditive.com.ui.settings.LegalNoticeScreen(
+                onBack = { navController.safePopBackStack() },
             )
         }
 

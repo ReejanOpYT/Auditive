@@ -192,8 +192,11 @@ internal class NowPlayingOverlay(private val service: MusicPlaybackService) {
             // insets explicitly so y above is the only offset.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) setFitInsetsTypes(0)
         }
+        inflated.alpha = 0f
+        inflated.translationY = -dp(6).toFloat()
         val added = runCatching { manager.addView(inflated, layoutParams) }.isSuccess
         if (!added) return false
+        inflated.animate().alpha(1f).translationY(0f).setDuration(160L).start()
         root = inflated
         params = layoutParams
         views = overlayViews

@@ -155,7 +155,7 @@ class SessionPreferences @Inject constructor(
             return Result.failure(IllegalStateException("Too many attempts. Try again in ${seconds}s"))
         }
         val account = accountDao.findByEmail(normalized)
-            ?: return Result.failure(IllegalStateException("No account yet. Create one first"))
+            ?: return Result.failure(IllegalArgumentException("Email or password is not correct"))
         val valid = constantTimeEquals(hashPassword(password, account.salt), account.passwordHash)
         if (valid) {
             accountDao.markLogin(normalized, now)
@@ -181,7 +181,7 @@ class SessionPreferences @Inject constructor(
                 it[Keys.LOCAL_ATTEMPTS] = 0
             }
         }
-        return Result.failure(IllegalArgumentException("Wrong email or password"))
+        return Result.failure(IllegalArgumentException("Email or password is not correct"))
     }
 
     suspend fun signOutLocal() {
